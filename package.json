@@ -100,7 +100,7 @@
     "gatsby-transformer-sharp": "^5.16.0",
     "js-beautify": "^1.14.0",
     "js-file-download": "^0.4.12",
-    "make-fetch-happen": "^13.0.0",
+    "make-fetch-happen": "^16.0.1",
     "node-json-transform": "^1.1.2",
     "normalize-scss": "^7.0.1",
     "numeral": "^2.0.6",
@@ -203,5 +203,9 @@
     "typescript-plugin-css-modules": "^5.0.2",
     "webpack": "^5.96.1",
     "yargs": "^18.0.0"
+  },
+  "overrides": {
+    "shell-quote": "^1.11.0",
+    "proxy-addr": "^2.0.8"
   }
 }
