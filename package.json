@@ -206,6 +206,7 @@
   },
   "overrides": {
     "shell-quote": "^1.11.0",
-    "proxy-addr": "^2.0.8"
+    "proxy-addr": "^2.0.8",
+    "sharp": "^0.35.5"
   }
 }
