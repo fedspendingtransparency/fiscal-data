@@ -88,6 +88,6 @@ yarn-error.log
 # scss type definitions
 *.scss.d.ts
 
-# Claude Code Peronal files
+# Claude Code Personal files
 CLAUDE.local.md
 .claude/settings.local.json
