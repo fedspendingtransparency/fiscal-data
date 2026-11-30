@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: npm ci
+      - name: npm install
         env:
           NODE_OPTIONS: "--max_old_space_size=8192"
         run: npm ci --legacy-peer-deps
@@ -60,7 +60,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: npm ci
+      - name: npm install
         env:
           NODE_OPTIONS: "--max_old_space_size=8192"
         run: npm ci --legacy-peer-deps
@@ -81,7 +81,7 @@ jobs:
 #      - name: Cypress install
 #        env:
 #          NODE_OPTIONS: "--max_old_space_size=8192"
-#        run: npm install --legacy-peer-deps
+#        run: npm ci --legacy-peer-deps
 #      - name: Cypress run
 #        uses: cypress-io/github-action@v5
 #        env:
