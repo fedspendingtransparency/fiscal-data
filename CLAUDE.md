@@ -1,4 +1,4 @@
-# Fiscal Data – Claude Instructions
+# Fiscal Data Claude Instructions
 
 Gatsby + React site for fiscaldata.treasury.gov. Mixed JS/JSX and TS/TSX, SCSS modules, Jest + React Testing Library.
 
