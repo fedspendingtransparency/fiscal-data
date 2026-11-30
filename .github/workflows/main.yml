@@ -9,22 +9,30 @@ on:
   pull_request:
     types: [opened, synchronize]
 
+permissions:
+  contents: read
+
 jobs:
   run-unit-tests-and-coverage:
     timeout-minutes: 10
     runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: npm install
+      - name: npm ci
         env:
           NODE_OPTIONS: "--max_old_space_size=8192"
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
       - name: run tests with coverage
         env:
           NODE_OPTIONS: "--max_old_space_size=8192"
@@ -41,6 +49,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v3
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
       - run: |
@@ -51,10 +60,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: npm install
+      - name: npm ci
         env:
           NODE_OPTIONS: "--max_old_space_size=8192"
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
       - name: run branch tests with coverage
         env:
           NODE_OPTIONS: "--max_old_space_size=8192"
