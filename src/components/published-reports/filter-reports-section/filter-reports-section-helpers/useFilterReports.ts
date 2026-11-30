@@ -84,7 +84,6 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
               Array.isArray(res?.data) ? Array.from(new Set(res.data.map((row: any) => row?.[dataTableRequest.dateField]).filter(Boolean))) : []
             );
           }
-          console.log(isoDates);
         }
         setDateOptionsNested(buildNestedDateOptions(isoDates, dateFilterType === 'byDay'));
       } catch {

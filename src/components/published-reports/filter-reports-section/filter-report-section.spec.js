@@ -25,9 +25,24 @@ const apiMock = {
   endpoint: 'v1/accounting/od/auctions_query',
 };
 
+const apiMock2 = {
+  apiId: 303,
+  dateFiled: 'recordDate',
+  earliestDate: '2024-07-04',
+  latestDate: '2024-07-01',
+  tableName: 'mockTableUpdated',
+  endpoint: 'v1/accounting/od/auctions_query_updated',
+};
+
 jest.spyOn(ApiUtils, 'basicFetch');
 
 describe('Run Time Filter Report Section', () => {
+  const mockReportMetadata = {
+    report_date: '2025-10-27',
+    report_group_id: '24',
+    report_group_sort_order_nbr: '5',
+  };
+
   fetchMock
     .mockGlobal()
     .route(`https://www.transparency.treasury.gov/services/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=1234202406`, {})
@@ -47,38 +62,30 @@ describe('Run Time Filter Report Section', () => {
     )
     .route(`https://www.transparency.treasury.gov/services/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=spec-ann-no-cusip`, [
       {
-        report_date: '2025-10-27',
+        ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/spec-ann-no-cusip/A_20251027_1.pdf',
         report_group_desc: 'Special Announcement (.pdf)',
-        report_group_id: '24',
-        report_group_sort_order_nbr: '5',
       },
     ])
     .route(`https://www.transparency.treasury.gov/services/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/A_20251023_2.pdf`, [
       {
-        report_date: '2025-10-27',
+        ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/A_20251027_1.pdf',
         report_group_desc: 'Auction Announcement (.pdf)',
-        report_group_id: '24',
-        report_group_sort_order_nbr: '5',
       },
     ])
     .route(`https://www.transparency.treasury.gov/services/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20251027_1.pdf`, [
       {
-        report_date: '2025-10-27',
+        ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20251027_1.pdf',
         report_group_desc: 'Auction Results (.pdf)',
-        report_group_id: '24',
-        report_group_sort_order_nbr: '5',
       },
     ])
     .route(`https://www.transparency.treasury.gov/services/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20251027_1.xml`, [
       {
-        report_date: '2025-10-27',
+        ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20251027_1.xml',
         report_group_desc: 'Auction Results (.xml)',
-        report_group_id: '24',
-        report_group_sort_order_nbr: '5',
       },
     ])
     .route(
@@ -327,6 +334,34 @@ describe('Run Time Filter Report Section', () => {
             },
           },
           apis: [apiMock],
+          datasetId: '015-BFS-2014Q3-051',
+        }}
+        width={1024}
+      />
+    );
+    await user.click(getByRole('button', { name: 'Account: (None selected)' }));
+    await user.click(getByRole('button', { name: '1234' }));
+    await waitFor(() => {
+      findByRole('cell', { name: 'Download A_20251027_1.pdf' });
+      findByRole('cell', { name: 'Download R_20251027_1.pdf' });
+      findByRole('cell', { name: 'Download R_20251027_1.xml' });
+    });
+  });
+
+  it('can grab reports from datasets with multiple apis containing the report data', async () => {
+    const user = userEvent.setup();
+    const { getByRole, findByRole } = render(
+      <FilterReportsSection
+        dataset={{
+          runTimeReportConfig: {
+            ...runTimeFilterDatasetConfig.runTimeReportConfig,
+            optionValues: ['1234', '5678'],
+            dataTableRequest: {
+              fields: 'pdf_filenm_announcemt,pdf_filenm_comp_results,pdf_filenm_noncomp_results,xml_filenm_announcemt,xml_filenm_comp_results',
+              dateField: 'auction_date',
+            },
+          },
+          apis: [apiMock, apiMock2],
           datasetId: '015-BFS-2014Q3-051',
         }}
         width={1024}
