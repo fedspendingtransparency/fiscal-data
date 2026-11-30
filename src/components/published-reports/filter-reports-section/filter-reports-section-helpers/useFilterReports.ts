@@ -67,10 +67,7 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
       }
 
       let isoDates: string[] = [];
-      // const { endpoint } = apis[0];
-      // TODO: Calculate once per page
       const endpoints = apis.map(api => api.endpoint);
-      console.log(endpoints);
 
       try {
         if (isSpecial) {
@@ -117,8 +114,6 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
           const res = await basicFetch(url);
           allReports = Array.isArray(res) ? res.filter(r => r.report_date === formattedDate) : [];
         } else if (dataTableRequest && apis?.length) {
-          //TODO: Grab reports from both endpoints
-          // const { endpoint } = apis[0];
           let matchingRows = [];
           const endpoints = apis.map(api => api.endpoint);
           for (const endpoint of endpoints) {
@@ -130,27 +125,19 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
               matchingRows = [...matchingRows, ...res.data];
             }
           }
-          console.log(matchingRows);
 
           if (matchingRows.length > 0) {
-            const promises = dataTableRequest.fields
-              .split(',')
-              .map(field => {
-                const fileName = matchingRows[0][field];
-                console.log(fileName);
-                if (fileName && fileName !== 'null') {
-                  const fileUrl = `${API_BASE_URL}/services/dtg/publishedfiles?dataset_id=${datasetId}&path_contains=${encodeURIComponent(
-                    '/' + fileName
-                  )}`;
-                  const res = basicFetch(fileUrl).then(files => (Array.isArray(files) ? files[0] : null));
-                  console.log(res);
-                  return res;
-                }
-                return null;
-              })
-              .filter(Boolean);
+            const promises = dataTableRequest.fields.split(',').map(field => {
+              const fileName = matchingRows[0][field];
+              if (fileName && fileName !== 'null') {
+                const fileUrl = `${API_BASE_URL}/services/dtg/publishedfiles?dataset_id=${datasetId}&path_contains=${encodeURIComponent(
+                  '/' + fileName
+                )}`;
+                return basicFetch(fileUrl).then(files => (Array.isArray(files) ? files[0] : null));
+              }
+              return null;
+            });
             allReports = await Promise.all(promises);
-            console.log(allReports);
           }
         } else {
           const yyyymm = formattedDate.replace(/-/g, '').slice(0, 6);
