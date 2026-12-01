@@ -25,7 +25,7 @@ describe('Run Time Filter Report Section', () => {
     fetchMock
       .mockGlobal()
       .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=1234202406`, {})
-      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date%3Aeq%3A2024-06-30%2Caccount%3Aeq%3A1234`, {
+      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date%3Aeq%3A2024-07-01%2Caccount%3Aeq%3A1234`, {
         data: [
           {
             pdf_filenm_announcemt: 'A_20251023_2.pdf',
@@ -36,11 +36,11 @@ describe('Run Time Filter Report Section', () => {
           },
         ],
       })
-      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date%3Aeq%3A2024-06-30%2Caccount%3Aeq%3A5678`, {
+      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date%3Aeq%3A2024-07-01%2Caccount%3Aeq%3A5678`, {
         data: [],
       })
       .route(
-        `begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated?filter=auction_date%3Aeq%3A2024-06-30%2Caccount%3Aeq%3A5678`,
+        `begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated?filter=auction_date%3Aeq%3A2024-07-01%2Caccount%3Aeq%3A5678`,
         {
           data: [
             {
@@ -56,6 +56,7 @@ describe('Run Time Filter Report Section', () => {
       .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=spec-ann-no-cusip`, [
         {
           ...mockReportMetadata,
+          report_date: '2024-07-01',
           path: '/static-data/published-reports/auctions-query/spec-ann-no-cusip/A_20251027_1.pdf',
           report_group_desc: 'Special Announcement (.pdf)',
         },
@@ -330,9 +331,7 @@ describe('Run Time Filter Report Section', () => {
     );
     await user.click(getByRole('button', { name: 'Account: (None selected)' }));
     await user.click(getByRole('button', { name: 'No CUSIP or Issue Date - Special Announcement' }));
-    await waitFor(() => {
-      findByRole('cell', { name: 'Download A_20251027_1.pdf' });
-    });
+    expect(await findByRole('cell', { name: 'Download A_20251027_1.pdf' })).toBeInTheDocument();
   });
 
   it('fetches report names from raw data table', async () => {

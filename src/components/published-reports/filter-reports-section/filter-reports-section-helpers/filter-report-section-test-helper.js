@@ -2,7 +2,7 @@ export const apiMock = {
   apiId: 302,
   dateFiled: 'recordDate',
   earliestDate: '2024-07-04',
-  latestDate: '2024-07-01',
+  latestDate: '2024-07-01T12:00:00',
   tableName: 'mockTable',
   endpoint: 'v1/accounting/od/auctions_query',
 };
@@ -11,7 +11,7 @@ export const apiMock2 = {
   apiId: 303,
   dateFiled: 'recordDate',
   earliestDate: '2024-07-04',
-  latestDate: '2024-07-01',
+  latestDate: '2024-07-01T12:00:00',
   tableName: 'mockTableUpdated',
   endpoint: 'v1/accounting/od/auctions_query_updated',
 };
