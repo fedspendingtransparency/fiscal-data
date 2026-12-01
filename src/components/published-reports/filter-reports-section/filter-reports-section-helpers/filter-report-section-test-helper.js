@@ -25,14 +25,14 @@ export const mockReportMetadata = {
 };
 
 const baseUrl = 'https://www.transparency.treasury.gov/services';
-const filter1 = `/\\?filter=auction_date(:|%3A)eq(:|%3A)2024-06-30(,|%2C)account(:|%3A)eq(:|%3A)1234$/`;
-const filter2 = `/\\?filter=auction_date(:|%3A)eq(:|%3A)2024-06-30(,|%2C)account(:|%3A)eq(:|%3A)5678/`;
+const filter1 = encodeURIComponent(`auction_date:eq:2024-06-30,account:eq:1234`);
+const filter2 = encodeURIComponent(`auction_date:eq:2024-06-30,account:eq:5678`);
 
 export const mockResponses = () => {
   fetchMock
     .mockGlobal()
     .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=1234202406`, {})
-    .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?${filter1}`, {
+    .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=${filter1}`, {
       data: [
         {
           pdf_filenm_announcemt: 'A_20251023_2.pdf',
@@ -43,10 +43,10 @@ export const mockResponses = () => {
         },
       ],
     })
-    .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?${filter2}`, {
+    .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=${filter2}`, {
       data: [],
     })
-    .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated?${filter2}`, {
+    .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated?filter=${filter2}`, {
       data: [
         {
           pdf_filenm_announcemt: 'A_20261023_2.pdf',
@@ -64,42 +64,42 @@ export const mockResponses = () => {
         report_group_desc: 'Special Announcement (.pdf)',
       },
     ])
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=(\/|%2F)A_20251023_2.pdf`, [
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=${encodeURIComponent('A_20251023_2.pdf')}`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results(/|%2F)A_20251027_1.pdf',
         report_group_desc: 'Auction Announcement (.pdf)',
       },
     ])
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=(\/|%2F)R_20251027_1.pdf`, [
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=${encodeURIComponent('R_20251027_1.pdf')}`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20251027_1.pdf',
         report_group_desc: 'Auction Results (.pdf)',
       },
     ])
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=(\/|%2F)R_20251027_1.xml`, [
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=${encodeURIComponent('R_20251027_1.xml')}`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20251027_1.xml',
         report_group_desc: 'Auction Results (.xml)',
       },
     ])
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=(\/|%2F)A_20261023_2.pdf`, [
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=${encodeURIComponent('A_20261023_2.pdf')}`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/A_20261027_1.pdf',
         report_group_desc: 'Auction Announcement (.pdf)',
       },
     ])
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=(\/|%2F)R_20261027_1.pdf`, [
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=${encodeURIComponent('R_20261027_1.pdf')}`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20261027_1.pdf',
         report_group_desc: 'Auction Results (.pdf)',
       },
     ])
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=(\/|%2F)R_20261027_1.xml`, [
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=${encodeURIComponent('R_20261027_1.xml')}`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20261027_1.xml',
