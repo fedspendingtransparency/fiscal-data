@@ -5,6 +5,7 @@ import { runTimeFilterDatasetConfig } from '../published-reports-test-helper';
 import * as ApiUtils from '../../../utils/api-utils';
 import userEvent from '@testing-library/user-event';
 import fetchMock from 'fetch-mock';
+import { apiMock, apiMock2, mockReportMetadata } from './filter-reports-section-helpers/filter-report-section-test-helper';
 
 // mocks the web worker
 URL.createObjectURL = URL.createObjectURL || (() => 'blob:http://localhost/mock');
@@ -16,38 +17,15 @@ jest.mock('../../../workers/pdfWorker', () => ({
   }),
 }));
 
-const apiMock = {
-  apiId: 302,
-  dateFiled: 'recordDate',
-  earliestDate: '2024-07-04',
-  latestDate: '2024-07-01',
-  tableName: 'mockTable',
-  endpoint: 'v1/accounting/od/auctions_query',
-};
-
-const apiMock2 = {
-  apiId: 303,
-  dateFiled: 'recordDate',
-  earliestDate: '2024-07-04',
-  latestDate: '2024-07-01',
-  tableName: 'mockTableUpdated',
-  endpoint: 'v1/accounting/od/auctions_query_updated',
-};
-
 jest.spyOn(ApiUtils, 'basicFetch');
 
 describe('Run Time Filter Report Section', () => {
-  const mockReportMetadata = {
-    report_date: '2025-10-27',
-    report_group_id: '24',
-    report_group_sort_order_nbr: '5',
-  };
-
+  const baseUrl = 'https://www.transparency.treasury.gov/services';
   fetchMock
     .mockGlobal()
-    .route(`https://www.transparency.treasury.gov/services/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=1234202406`, {})
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=1234202406`, {})
     .route(
-      `https://www.transparency.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date:eq:2024-06-30,account:eq:1234&fields=pdf_filenm_announcemt,pdf_filenm_comp_results,pdf_filenm_noncomp_results,xml_filenm_announcemt,xml_filenm_comp_results`,
+      `${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date:eq:2024-06-30,account:eq:1234&fields=pdf_filenm_announcemt,pdf_filenm_comp_results,pdf_filenm_noncomp_results,xml_filenm_announcemt,xml_filenm_comp_results`,
       {
         data: [
           {
@@ -60,28 +38,28 @@ describe('Run Time Filter Report Section', () => {
         ],
       }
     )
-    .route(`https://www.transparency.treasury.gov/services/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=spec-ann-no-cusip`, [
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=spec-ann-no-cusip`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/spec-ann-no-cusip/A_20251027_1.pdf',
         report_group_desc: 'Special Announcement (.pdf)',
       },
     ])
-    .route(`https://www.transparency.treasury.gov/services/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/A_20251023_2.pdf`, [
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/A_20251023_2.pdf`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/A_20251027_1.pdf',
         report_group_desc: 'Auction Announcement (.pdf)',
       },
     ])
-    .route(`https://www.transparency.treasury.gov/services/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20251027_1.pdf`, [
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20251027_1.pdf`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20251027_1.pdf',
         report_group_desc: 'Auction Results (.pdf)',
       },
     ])
-    .route(`https://www.transparency.treasury.gov/services/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20251027_1.xml`, [
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20251027_1.xml`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20251027_1.xml',
@@ -89,10 +67,18 @@ describe('Run Time Filter Report Section', () => {
       },
     ])
     .route(
-      `https://www.transparency.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=account:eq:1234&fields=auction_date&sort=-auction_date&page[size]=10000`,
+      `${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=account:eq:1234&fields=auction_date&sort=-auction_date&page[size]=10000`,
       [
         {
           data: [{ auction_date: '2024-06-30' }, { auction_date: '2024-09-30' }],
+        },
+      ]
+    )
+    .route(
+      `${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated?filter=account:eq:1234&fields=auction_date&sort=-auction_date&page[size]=10000`,
+      [
+        {
+          data: [{ auction_date: '2025-06-30' }, { auction_date: '2025-09-30' }],
         },
       ]
     )
@@ -370,7 +356,7 @@ describe('Run Time Filter Report Section', () => {
     await user.click(getByRole('button', { name: 'Account: (None selected)' }));
     await user.click(getByRole('button', { name: '1234' }));
     await waitFor(() => {
-      findByRole('cell', { name: 'Download A_20251027_1.pdf' });
+      findByRole('cell', { name: 'Download A_20251027_1.pd' });
       findByRole('cell', { name: 'Download R_20251027_1.pdf' });
       findByRole('cell', { name: 'Download R_20251027_1.xml' });
     });
