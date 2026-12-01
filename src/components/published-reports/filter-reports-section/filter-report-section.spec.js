@@ -5,7 +5,11 @@ import { runTimeFilterDatasetConfig } from '../published-reports-test-helper';
 import * as ApiUtils from '../../../utils/api-utils';
 import userEvent from '@testing-library/user-event';
 import fetchMock from 'fetch-mock';
-import { apiMock, apiMock2, mockReportMetadata } from './filter-reports-section-helpers/filter-report-section-test-helper';
+import {
+  apiMock,
+  apiMock2,
+  mockReportMetadata
+} from './filter-reports-section-helpers/filter-report-section-test-helper';
 
 // mocks the web worker
 URL.createObjectURL = URL.createObjectURL || (() => 'blob:http://localhost/mock');
@@ -357,7 +361,7 @@ describe('Run Time Filter Report Section', () => {
     await user.click(getByRole('button', { name: 'Account: (None selected)' }));
     await user.click(getByRole('button', { name: '1234' }));
 
-    expect(await findByRole('cell', { name: 'Download A_20251027_1.pdf' })).toBeInTheDocument();
+    await waitFor(async () => expect(await findByRole('cell', { name: 'Download A_20251027_1.pdf' })).toBeInTheDocument());
     expect(await findByRole('cell', { name: 'Download R_20251027_1.pdf' })).toBeInTheDocument();
     expect(await findByRole('cell', { name: 'Download R_20251027_1.xml' })).toBeInTheDocument();
   });
@@ -383,8 +387,7 @@ describe('Run Time Filter Report Section', () => {
     );
     await user.click(getByRole('button', { name: 'Account: (None selected)' }));
     await user.click(getByRole('button', { name: '5678' }));
-
-    expect(await findByRole('cell', { name: 'Download A_20261027_1.pdf' })).toBeInTheDocument();
+    await waitFor(async () => expect(await findByRole('cell', { name: 'Download A_20261027_1.pdf' })).toBeInTheDocument());
     expect(await findByRole('cell', { name: 'Download R_20261027_1.pdf' })).toBeInTheDocument();
     expect(await findByRole('cell', { name: 'Download R_20261027_1.xml' })).toBeInTheDocument();
   });
