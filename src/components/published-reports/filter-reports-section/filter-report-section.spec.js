@@ -40,23 +40,20 @@ describe('Run Time Filter Report Section', () => {
           },
         ],
       })
-      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date%3Aeq%3A2024-06-30%2Caccount%3Aeq%3A5678`, {
+      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?`, {
         data: [],
       })
-      .route(
-        `begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated?filter=auction_date%3Aeq%3A2024-06-30%2Caccount%3Aeq%3A5678`,
-        {
-          data: [
-            {
-              pdf_filenm_announcemt: 'A_20261023_2.pdf',
-              pdf_filenm_comp_results: 'R_20261027_1.pdf',
-              pdf_filenm_noncomp_results: 'null',
-              xml_filenm_announcemt: 'null',
-              xml_filenm_comp_results: 'R_20261027_1.xml',
-            },
-          ],
-        }
-      )
+      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated`, {
+        data: [
+          {
+            pdf_filenm_announcemt: 'A_20261023_2.pdf',
+            pdf_filenm_comp_results: 'R_20261027_1.pdf',
+            pdf_filenm_noncomp_results: 'null',
+            xml_filenm_announcemt: 'null',
+            xml_filenm_comp_results: 'R_20261027_1.xml',
+          },
+        ],
+      })
       .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=spec-ann-no-cusip`, [
         {
           ...mockReportMetadata,
@@ -106,14 +103,6 @@ describe('Run Time Filter Report Section', () => {
           report_group_desc: 'Auction Results (.xml)',
         },
       ])
-      .route(
-        `${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=account:eq:1234&fields=auction_date&sort=-auction_date&page[size]=10000`,
-        [
-          {
-            data: [{ auction_date: '2024-06-30' }, { auction_date: '2024-09-30' }],
-          },
-        ]
-      )
       .head(`/static-data/published-reports/auctions-query/results/A_20251027_1.pdf`, [{}])
       .head(`/static-data/published-reports/auctions-query/results/R_20251027_1.pdf`, [{}])
       .head(`/static-data/published-reports/auctions-query/results/R_20251027_1.xml`, [{}]);
