@@ -151,6 +151,7 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
         setReports(results);
         setApiError(results.length === 0);
       } catch (e) {
+        console.log('!!!!!!!!!!!!!!!!!!', e);
         setApiError(true);
         setReports([]);
       }
