@@ -8,7 +8,7 @@ import fetchMock from 'fetch-mock';
 import {
   apiMock,
   apiMock2,
-  mockReportMetadata
+  mockResponses
 } from './filter-reports-section-helpers/filter-report-section-test-helper';
 
 // mocks the web worker
@@ -21,96 +21,9 @@ jest.mock('../../../workers/pdfWorker', () => ({
   }),
 }));
 
-jest.spyOn(ApiUtils, 'basicFetch');
-
 describe('Run Time Filter Report Section', () => {
-  const baseUrl = 'https://www.transparency.treasury.gov/services';
-  beforeAll(() => {
-    fetchMock
-      .mockGlobal()
-      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=1234202406`, {})
-      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date%3Aeq%3A2024-06-30%2Caccount%3Aeq%3A1234`, {
-        data: [
-          {
-            pdf_filenm_announcemt: 'A_20251023_2.pdf',
-            pdf_filenm_comp_results: 'R_20251027_1.pdf',
-            pdf_filenm_noncomp_results: 'null',
-            xml_filenm_announcemt: 'null',
-            xml_filenm_comp_results: 'R_20251027_1.xml',
-          },
-        ],
-      })
-      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?`, {
-        data: [],
-      })
-      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated`, {
-        data: [
-          {
-            pdf_filenm_announcemt: 'A_20261023_2.pdf',
-            pdf_filenm_comp_results: 'R_20261027_1.pdf',
-            pdf_filenm_noncomp_results: 'null',
-            xml_filenm_announcemt: 'null',
-            xml_filenm_comp_results: 'R_20261027_1.xml',
-          },
-        ],
-      })
-      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=spec-ann-no-cusip`, [
-        {
-          ...mockReportMetadata,
-          path: '/static-data/published-reports/auctions-query/spec-ann-no-cusip/A_20251027_1.pdf',
-          report_group_desc: 'Special Announcement (.pdf)',
-        },
-      ])
-      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FA_20251023_2.pdf`, [
-        {
-          ...mockReportMetadata,
-          path: '/static-data/published-reports/auctions-query/results/A_20251027_1.pdf',
-          report_group_desc: 'Auction Announcement (.pdf)',
-        },
-      ])
-      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FR_20251027_1.pdf`, [
-        {
-          ...mockReportMetadata,
-          path: '/static-data/published-reports/auctions-query/results/R_20251027_1.pdf',
-          report_group_desc: 'Auction Results (.pdf)',
-        },
-      ])
-      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FR_20251027_1.xml`, [
-        {
-          ...mockReportMetadata,
-          path: '/static-data/published-reports/auctions-query/results/R_20251027_1.xml',
-          report_group_desc: 'Auction Results (.xml)',
-        },
-      ])
-      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FA_20261023_2.pdf`, [
-        {
-          ...mockReportMetadata,
-          path: '/static-data/published-reports/auctions-query/results/A_20261027_1.pdf',
-          report_group_desc: 'Auction Announcement (.pdf)',
-        },
-      ])
-      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FR_20261027_1.pdf`, [
-        {
-          ...mockReportMetadata,
-          path: '/static-data/published-reports/auctions-query/results/R_20261027_1.pdf',
-          report_group_desc: 'Auction Results (.pdf)',
-        },
-      ])
-      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FR_20261027_1.xml`, [
-        {
-          ...mockReportMetadata,
-          path: '/static-data/published-reports/auctions-query/results/R_20261027_1.xml',
-          report_group_desc: 'Auction Results (.xml)',
-        },
-      ])
-      .head(`/static-data/published-reports/auctions-query/results/A_20251027_1.pdf`, [{}])
-      .head(`/static-data/published-reports/auctions-query/results/R_20251027_1.pdf`, [{}])
-      .head(`/static-data/published-reports/auctions-query/results/R_20251027_1.xml`, [{}]);
-  });
-
-  afterAll(() => {
-    fetchMock.hardReset();
-  });
+  beforeAll(() => mockResponses());
+  afterAll(() => fetchMock.hardReset());
 
   it('Should check to see if the api call was fetched', async () => {
     const mockResponse = [{ file_name: 'mock-file.csv', report_Date: '2024-06-04' }];

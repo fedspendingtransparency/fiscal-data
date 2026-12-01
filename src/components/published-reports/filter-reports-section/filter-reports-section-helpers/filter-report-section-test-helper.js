@@ -1,3 +1,5 @@
+import fetchMock from 'fetch-mock';
+
 export const apiMock = {
   apiId: 302,
   dateFiled: 'recordDate',
@@ -20,4 +22,89 @@ export const mockReportMetadata = {
   report_date: '2025-10-27',
   report_group_id: '24',
   report_group_sort_order_nbr: '5',
+};
+
+const baseUrl = 'https://www.transparency.treasury.gov/services';
+
+export const mockResponses = () => {
+  fetchMock
+    .mockGlobal()
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=1234202406`, {})
+    .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date:eq:2024-06-30,account:eq:1234`, {
+      data: [
+        {
+          pdf_filenm_announcemt: 'A_20251023_2.pdf',
+          pdf_filenm_comp_results: 'R_20251027_1.pdf',
+          pdf_filenm_noncomp_results: 'null',
+          xml_filenm_announcemt: 'null',
+          xml_filenm_comp_results: 'R_20251027_1.xml',
+        },
+      ],
+    })
+    .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date:eq:A2024-06-30,account:eq:5678`, {
+      data: [],
+    })
+    .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated?filter=auction_date:eq:A2024-06-30,account:eq:5678`, {
+      data: [
+        {
+          pdf_filenm_announcemt: 'A_20261023_2.pdf',
+          pdf_filenm_comp_results: 'R_20261027_1.pdf',
+          pdf_filenm_noncomp_results: 'null',
+          xml_filenm_announcemt: 'null',
+          xml_filenm_comp_results: 'R_20261027_1.xml',
+        },
+      ],
+    })
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=spec-ann-no-cusip`, [
+      {
+        ...mockReportMetadata,
+        path: '/static-data/published-reports/auctions-query/spec-ann-no-cusip/A_20251027_1.pdf',
+        report_group_desc: 'Special Announcement (.pdf)',
+      },
+    ])
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/A_20251023_2.pdf`, [
+      {
+        ...mockReportMetadata,
+        path: '/static-data/published-reports/auctions-query/results/A_20251027_1.pdf',
+        report_group_desc: 'Auction Announcement (.pdf)',
+      },
+    ])
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20251027_1.pdf`, [
+      {
+        ...mockReportMetadata,
+        path: '/static-data/published-reports/auctions-query/results/R_20251027_1.pdf',
+        report_group_desc: 'Auction Results (.pdf)',
+      },
+    ])
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20251027_1.xml`, [
+      {
+        ...mockReportMetadata,
+        path: '/static-data/published-reports/auctions-query/results/R_20251027_1.xml',
+        report_group_desc: 'Auction Results (.xml)',
+      },
+    ])
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/A_20261023_2.pdf`, [
+      {
+        ...mockReportMetadata,
+        path: '/static-data/published-reports/auctions-query/results/A_20261027_1.pdf',
+        report_group_desc: 'Auction Announcement (.pdf)',
+      },
+    ])
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20261027_1.pdf`, [
+      {
+        ...mockReportMetadata,
+        path: '/static-data/published-reports/auctions-query/results/R_20261027_1.pdf',
+        report_group_desc: 'Auction Results (.pdf)',
+      },
+    ])
+    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20261027_1.xml`, [
+      {
+        ...mockReportMetadata,
+        path: '/static-data/published-reports/auctions-query/results/R_20261027_1.xml',
+        report_group_desc: 'Auction Results (.xml)',
+      },
+    ])
+    .head(`/static-data/published-reports/auctions-query/results/A_20251027_1.pdf`, [{}])
+    .head(`/static-data/published-reports/auctions-query/results/R_20251027_1.pdf`, [{}])
+    .head(`/static-data/published-reports/auctions-query/results/R_20251027_1.xml`, [{}]);
 };
