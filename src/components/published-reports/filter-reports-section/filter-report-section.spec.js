@@ -21,12 +21,11 @@ jest.spyOn(ApiUtils, 'basicFetch');
 
 describe('Run Time Filter Report Section', () => {
   const baseUrl = 'https://www.transparency.treasury.gov/services';
-  fetchMock
-    .mockGlobal()
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=1234202406`, {})
-    .route(
-      `${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date:eq:2024-06-30,account:eq:1234&fields=pdf_filenm_announcemt,pdf_filenm_comp_results,pdf_filenm_noncomp_results,xml_filenm_announcemt,xml_filenm_comp_results`,
-      {
+  beforeAll(() => {
+    fetchMock
+      .mockGlobal()
+      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=1234202406`, {})
+      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date%3Aeq%3A2024-06-30%2Caccount%3Aeq%3A1234`, {
         data: [
           {
             pdf_filenm_announcemt: 'A_20251023_2.pdf',
@@ -36,55 +35,85 @@ describe('Run Time Filter Report Section', () => {
             xml_filenm_comp_results: 'R_20251027_1.xml',
           },
         ],
-      }
-    )
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=spec-ann-no-cusip`, [
-      {
-        ...mockReportMetadata,
-        path: '/static-data/published-reports/auctions-query/spec-ann-no-cusip/A_20251027_1.pdf',
-        report_group_desc: 'Special Announcement (.pdf)',
-      },
-    ])
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/A_20251023_2.pdf`, [
-      {
-        ...mockReportMetadata,
-        path: '/static-data/published-reports/auctions-query/results/A_20251027_1.pdf',
-        report_group_desc: 'Auction Announcement (.pdf)',
-      },
-    ])
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20251027_1.pdf`, [
-      {
-        ...mockReportMetadata,
-        path: '/static-data/published-reports/auctions-query/results/R_20251027_1.pdf',
-        report_group_desc: 'Auction Results (.pdf)',
-      },
-    ])
-    .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=/R_20251027_1.xml`, [
-      {
-        ...mockReportMetadata,
-        path: '/static-data/published-reports/auctions-query/results/R_20251027_1.xml',
-        report_group_desc: 'Auction Results (.xml)',
-      },
-    ])
-    .route(
-      `${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=account:eq:1234&fields=auction_date&sort=-auction_date&page[size]=10000`,
-      [
+      })
+      .route(`begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=auction_date%3Aeq%3A2024-06-30%2Caccount%3Aeq%3A5678`, {
+        data: [],
+      })
+      .route(
+        `begin:${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated?filter=auction_date%3Aeq%3A2024-06-30%2Caccount%3Aeq%3A5678`,
         {
-          data: [{ auction_date: '2024-06-30' }, { auction_date: '2024-09-30' }],
-        },
-      ]
-    )
-    .route(
-      `${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query_updated?filter=account:eq:1234&fields=auction_date&sort=-auction_date&page[size]=10000`,
-      [
+          data: [
+            {
+              pdf_filenm_announcemt: 'A_20261023_2.pdf',
+              pdf_filenm_comp_results: 'R_20261027_1.pdf',
+              pdf_filenm_noncomp_results: 'null',
+              xml_filenm_announcemt: 'null',
+              xml_filenm_comp_results: 'R_20261027_1.xml',
+            },
+          ],
+        }
+      )
+      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=spec-ann-no-cusip`, [
         {
-          data: [{ auction_date: '2025-06-30' }, { auction_date: '2025-09-30' }],
+          ...mockReportMetadata,
+          path: '/static-data/published-reports/auctions-query/spec-ann-no-cusip/A_20251027_1.pdf',
+          report_group_desc: 'Special Announcement (.pdf)',
         },
-      ]
-    )
-    .head(`/static-data/published-reports/auctions-query/results/A_20251027_1.pdf`, [{}])
-    .head(`/static-data/published-reports/auctions-query/results/R_20251027_1.pdf`, [{}])
-    .head(`/static-data/published-reports/auctions-query/results/R_20251027_1.xml`, [{}]);
+      ])
+      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FA_20251023_2.pdf`, [
+        {
+          ...mockReportMetadata,
+          path: '/static-data/published-reports/auctions-query/results/A_20251027_1.pdf',
+          report_group_desc: 'Auction Announcement (.pdf)',
+        },
+      ])
+      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FR_20251027_1.pdf`, [
+        {
+          ...mockReportMetadata,
+          path: '/static-data/published-reports/auctions-query/results/R_20251027_1.pdf',
+          report_group_desc: 'Auction Results (.pdf)',
+        },
+      ])
+      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FR_20251027_1.xml`, [
+        {
+          ...mockReportMetadata,
+          path: '/static-data/published-reports/auctions-query/results/R_20251027_1.xml',
+          report_group_desc: 'Auction Results (.xml)',
+        },
+      ])
+      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FA_20261023_2.pdf`, [
+        {
+          ...mockReportMetadata,
+          path: '/static-data/published-reports/auctions-query/results/A_20261027_1.pdf',
+          report_group_desc: 'Auction Announcement (.pdf)',
+        },
+      ])
+      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FR_20261027_1.pdf`, [
+        {
+          ...mockReportMetadata,
+          path: '/static-data/published-reports/auctions-query/results/R_20261027_1.pdf',
+          report_group_desc: 'Auction Results (.pdf)',
+        },
+      ])
+      .route(`${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051&path_contains=%2FR_20261027_1.xml`, [
+        {
+          ...mockReportMetadata,
+          path: '/static-data/published-reports/auctions-query/results/R_20261027_1.xml',
+          report_group_desc: 'Auction Results (.xml)',
+        },
+      ])
+      .route(
+        `${baseUrl}/api/fiscal_service/v1/accounting/od/auctions_query?filter=account:eq:1234&fields=auction_date&sort=-auction_date&page[size]=10000`,
+        [
+          {
+            data: [{ auction_date: '2024-06-30' }, { auction_date: '2024-09-30' }],
+          },
+        ]
+      )
+      .head(`/static-data/published-reports/auctions-query/results/A_20251027_1.pdf`, [{}])
+      .head(`/static-data/published-reports/auctions-query/results/R_20251027_1.pdf`, [{}])
+      .head(`/static-data/published-reports/auctions-query/results/R_20251027_1.xml`, [{}]);
+  });
 
   afterAll(() => {
     fetchMock.hardReset();
@@ -327,11 +356,10 @@ describe('Run Time Filter Report Section', () => {
     );
     await user.click(getByRole('button', { name: 'Account: (None selected)' }));
     await user.click(getByRole('button', { name: '1234' }));
-    await waitFor(() => {
-      findByRole('cell', { name: 'Download A_20251027_1.pdf' });
-      findByRole('cell', { name: 'Download R_20251027_1.pdf' });
-      findByRole('cell', { name: 'Download R_20251027_1.xml' });
-    });
+
+    expect(await findByRole('cell', { name: 'Download A_20251027_1.pdf' })).toBeInTheDocument();
+    expect(await findByRole('cell', { name: 'Download R_20251027_1.pdf' })).toBeInTheDocument();
+    expect(await findByRole('cell', { name: 'Download R_20251027_1.xml' })).toBeInTheDocument();
   });
 
   it('can grab reports from datasets with multiple apis containing the report data', async () => {
@@ -354,11 +382,10 @@ describe('Run Time Filter Report Section', () => {
       />
     );
     await user.click(getByRole('button', { name: 'Account: (None selected)' }));
-    await user.click(getByRole('button', { name: '1234' }));
-    await waitFor(() => {
-      findByRole('cell', { name: 'Download A_20251027_1.pd' });
-      findByRole('cell', { name: 'Download R_20251027_1.pdf' });
-      findByRole('cell', { name: 'Download R_20251027_1.xml' });
-    });
+    await user.click(getByRole('button', { name: '5678' }));
+
+    expect(await findByRole('cell', { name: 'Download A_20261027_1.pdf' })).toBeInTheDocument();
+    expect(await findByRole('cell', { name: 'Download R_20261027_1.pdf' })).toBeInTheDocument();
+    expect(await findByRole('cell', { name: 'Download R_20261027_1.xml' })).toBeInTheDocument();
   });
 });

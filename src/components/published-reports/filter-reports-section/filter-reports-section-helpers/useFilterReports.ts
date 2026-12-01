@@ -119,15 +119,12 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
             const url = `${API_BASE_URL}/services/api/fiscal_service/${endpoint}?filter=${encodeURIComponent(
               `${dataTableRequest.dateField}:eq:${formattedDate},${filterField}:eq:${selection.value}`
             )}&fields=${encodeURIComponent(dataTableRequest.fields)}`;
-            console.log('1', url);
             const res = await basicFetch(url);
-            console.log('1', res);
             if (res?.data) {
               matchingRows = [...matchingRows, ...res.data];
             }
           }
 
-          console.log('########################################################', matchingRows);
           if (matchingRows.length > 0) {
             const promises = dataTableRequest.fields.split(',').map(field => {
               const fileName = matchingRows[0][field];
@@ -153,8 +150,7 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
         const results = allReports.filter(Boolean).map(r => ({ ...r, report_date: convertDate(r.report_date) }));
         setReports(results);
         setApiError(results.length === 0);
-      } catch (e) {
-        console.log('error.....', e);
+      } catch {
         setApiError(true);
         setReports([]);
       }
