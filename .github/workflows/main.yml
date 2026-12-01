@@ -9,22 +9,30 @@ on:
   pull_request:
     types: [opened, synchronize]
 
+permissions:
+  contents: read
+
 jobs:
   run-unit-tests-and-coverage:
     timeout-minutes: 10
     runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup Node.js environment
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
       - name: npm install
         env:
           NODE_OPTIONS: "--max_old_space_size=8192"
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
       - name: run tests with coverage
         env:
           NODE_OPTIONS: "--max_old_space_size=8192"
@@ -39,8 +47,9 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
       - run: |
@@ -48,13 +57,13 @@ jobs:
           git checkout -b master origin/master
           git checkout ${{ github.event.pull_request.head.sha }}
       - name: Setup Node.js environment
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
       - name: npm install
         env:
           NODE_OPTIONS: "--max_old_space_size=8192"
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
       - name: run branch tests with coverage
         env:
           NODE_OPTIONS: "--max_old_space_size=8192"
@@ -64,17 +73,19 @@ jobs:
 #    runs-on: ubuntu-22.04
 #    steps:
 #      - name: Checkout
-#        uses: actions/checkout@v3
+#        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+#        with:
+#          persist-credentials: false
 #      - name: Setup Node.js environment
-#        uses: actions/setup-node@v3.8.1
+#        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
 #        with:
 #          node-version: 20
 #      - name: Cypress install
 #        env:
 #          NODE_OPTIONS: "--max_old_space_size=8192"
-#        run: npm install --legacy-peer-deps
+#        run: npm ci --legacy-peer-deps
 #      - name: Cypress run
-#        uses: cypress-io/github-action@v5
+#        uses: cypress-io/github-action@0ed14f5d30c4ad6e5e8ffb6f57dbb69150137a3f # v7.4.10
 #        env:
 #          NODE_OPTIONS: "--max_old_space_size=8192"
 #          GITHUB_TOKEN: ${{ github.token }}
