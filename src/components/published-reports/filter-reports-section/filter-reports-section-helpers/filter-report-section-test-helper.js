@@ -26,8 +26,8 @@ export const mockReportMetadata = {
 
 const baseUrl = 'https://www.transparency.treasury.gov/services';
 const publishedReportUrl = `${baseUrl}/dtg/publishedfiles?dataset_id=015-BFS-2014Q3-051`;
-const filter1 = encodeURIComponent(`auction_date:eq:2024-06-30,account:eq:1234`);
-const filter2 = encodeURIComponent(`auction_date:eq:2024-06-30,account:eq:5678`);
+const filter1 = `auction_date:eq:2024-06-30,account:eq:1234`;
+const filter2 = `auction_date:eq:2024-06-30,account:eq:5678`;
 
 export const mockResponses = () => {
   fetchMock
@@ -65,42 +65,42 @@ export const mockResponses = () => {
         report_group_desc: 'Special Announcement (.pdf)',
       },
     ])
-    .route(`${publishedReportUrl}&path_contains=${encodeURIComponent('/A_20251023_2.pdf')}`, [
+    .route(`${publishedReportUrl}&path_contains=/A_20251023_2.pdf`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/A_20251023_1.pdf',
         report_group_desc: 'Auction Announcement (.pdf)',
       },
     ])
-    .route(`${publishedReportUrl}&path_contains=${encodeURIComponent('/R_20251027_1.pdf')}`, [
+    .route(`${publishedReportUrl}&path_contains=/R_20251027_1.pdf`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20251027_1.pdf',
         report_group_desc: 'Auction Results (.pdf)',
       },
     ])
-    .route(`${publishedReportUrl}&path_contains=${encodeURIComponent('/R_20251027_1.xml')}`, [
+    .route(`${publishedReportUrl}&path_contains=/R_20251027_1.xml`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20251027_1.xml',
         report_group_desc: 'Auction Results (.xml)',
       },
     ])
-    .route(`begin:${publishedReportUrl}&path_contains=${encodeURIComponent('/A_20261023_2.pdf')}`, [
+    .route(`begin:${publishedReportUrl}&path_contains=/A_20261023_2.pdf`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/A_20261023_1.pdf',
         report_group_desc: 'Auction Announcement (.pdf)',
       },
     ])
-    .route(`${publishedReportUrl}&path_contains=${encodeURIComponent('/R_20261027_1.pdf')}`, [
+    .route(`${publishedReportUrl}&path_contains=/R_20261027_1.pdf`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20261027_1.pdf',
         report_group_desc: 'Auction Results (.pdf)',
       },
     ])
-    .route(`${publishedReportUrl}&path_contains=${encodeURIComponent('/R_20261027_1.xml')}`, [
+    .route(`${publishedReportUrl}&path_contains=/R_20261027_1.xml`, [
       {
         ...mockReportMetadata,
         path: '/static-data/published-reports/auctions-query/results/R_20261027_1.xml',

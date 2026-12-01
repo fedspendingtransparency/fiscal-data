@@ -150,8 +150,7 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
         const results = allReports.filter(Boolean).map(r => ({ ...r, report_date: convertDate(r.report_date) }));
         setReports(results);
         setApiError(results.length === 0);
-      } catch (e) {
-        console.log('!!!!!!!!!!!!!!!!!!', e);
+      } catch {
         setApiError(true);
         setReports([]);
       }

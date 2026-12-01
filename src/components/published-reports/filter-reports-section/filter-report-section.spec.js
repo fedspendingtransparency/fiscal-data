@@ -5,11 +5,7 @@ import { runTimeFilterDatasetConfig } from '../published-reports-test-helper';
 import * as ApiUtils from '../../../utils/api-utils';
 import userEvent from '@testing-library/user-event';
 import fetchMock from 'fetch-mock';
-import {
-  apiMock,
-  apiMock2,
-  mockResponses
-} from './filter-reports-section-helpers/filter-report-section-test-helper';
+import { apiMock, apiMock2, mockResponses } from './filter-reports-section-helpers/filter-report-section-test-helper';
 
 // mocks the web worker
 URL.createObjectURL = URL.createObjectURL || (() => 'blob:http://localhost/mock');
@@ -21,9 +17,14 @@ jest.mock('../../../workers/pdfWorker', () => ({
   }),
 }));
 
+jest.spyOn(global, 'encodeURIComponent').mockImplementation(str => str);
+
 describe('Run Time Filter Report Section', () => {
   beforeAll(() => mockResponses());
-  afterAll(() => fetchMock.hardReset());
+  afterAll(() => {
+    fetchMock.hardReset();
+    jest.restoreAllMocks();
+  });
 
   it('Should check to see if the api call was fetched', async () => {
     const mockResponse = [{ file_name: 'mock-file.csv', report_Date: '2024-06-04' }];
