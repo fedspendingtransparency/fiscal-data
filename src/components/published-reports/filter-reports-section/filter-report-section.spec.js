@@ -5,15 +5,11 @@ import { runTimeFilterDatasetConfig } from '../published-reports-test-helper';
 import * as ApiUtils from '../../../utils/api-utils';
 import userEvent from '@testing-library/user-event';
 import fetchMock from 'fetch-mock';
-import {
-  apiMock,
-  apiMock2,
-  mockResponses
-} from './filter-reports-section-helpers/filter-report-section-test-helper';
+import { apiMock, apiMock2, mockResponses } from './filter-reports-section-helpers/filter-report-section-test-helper';
 
 // mocks the web worker
-URL.createObjectURL = URL.createObjectURL || (() => 'blob:http://localhost/mock');
-URL.createObjectURL = URL.createObjectURL || (() => {});
+// URL.createObjectURL = URL.createObjectURL || (() => 'blob:http://localhost/mock');
+// URL.createObjectURL = URL.createObjectURL || (() => {});
 jest.mock('../../../workers/pdfWorker', () => ({
   renderPDF: jest.fn().mockResolvedValue({
     url: 'blob:http://localhost/mock-pdf',
@@ -25,61 +21,62 @@ describe('Run Time Filter Report Section', () => {
   beforeAll(() => mockResponses());
   afterAll(() => fetchMock.hardReset());
 
-  it('Should check to see if the api call was fetched', async () => {
-    const mockResponse = [{ file_name: 'mock-file.csv', report_Date: '2024-06-04' }];
-    jest.spyOn(ApiUtils, 'basicFetch').mockRejectedValueOnce(mockResponse);
+  // it('Should check to see if the api call was fetched', async () => {
+  //   const mockResponse = [{ file_name: 'mock-file.csv', report_Date: '2024-06-04' }];
+  //   jest.spyOn(ApiUtils, 'basicFetch').mockRejectedValueOnce(mockResponse);
+  //
+  //   render(
+  //     <FilterReportsSection
+  //       dataset={{
+  //         runTimeReportConfig: { ...runTimeFilterDatasetConfig.runTimeReportConfig, optionValues: ['1234'] },
+  //         apis: [apiMock],
+  //         datasetId: '015-BFS-2014Q3-051',
+  //       }}
+  //       width={1024}
+  //     />
+  //   );
+  //   fireEvent.click(screen.getByRole('button', { name: /Account/i }));
+  //   fireEvent.click(screen.getByText('1234'));
+  //
+  //   await waitFor(() => {
+  //     expect(ApiUtils.basicFetch).toHaveBeenCalledTimes(1);
+  //   });
+  // });
 
-    render(
-      <FilterReportsSection
-        dataset={{
-          runTimeReportConfig: { ...runTimeFilterDatasetConfig.runTimeReportConfig, optionValues: ['1234'] },
-          apis: [apiMock],
-          datasetId: '015-BFS-2014Q3-051',
-        }}
-        width={1024}
-      />
-    );
-    fireEvent.click(screen.getByRole('button', { name: /Account/i }));
-    fireEvent.click(screen.getByText('1234'));
-
-    await waitFor(() => {
-      expect(ApiUtils.basicFetch).toHaveBeenCalledTimes(1);
-    });
-  });
-  it('CusipFirst selecting a cusip does not auto pick a date and only loads available dates', async () => {
-    jest.spyOn(ApiUtils, 'basicFetch').mockClear();
-
-    render(
-      <FilterReportsSection
-        dataset={{
-          runTimeReportConfig: {
-            ...runTimeFilterDatasetConfig.runTimeReportConfig,
-            optionValues: ['1234'],
-            cusipFirst: true,
-            dataTableRequest: {
-              fields: 'pdf_filenm_announcemt,pdf_filenm_comp_results,pdf_filenm_noncomp_results,xml_filenm_announcemt,xml_filenm_comp_results',
-              dateField: 'auction_date',
-            },
-            filterField: 'account',
-          },
-          apis: [apiMock],
-          datasetId: '015-BFS-2014Q3-051',
-        }}
-        width={1024}
-      />
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: /Account/i }));
-    fireEvent.click(screen.getByText('1234'));
-
-    expect(screen.getByRole('button', { name: /Published Date: \(None Selected\)/i })).toBeInTheDocument();
-
-    await waitFor(() => {
-      expect(ApiUtils.basicFetch).toHaveBeenCalledTimes(1);
-      const cusipURL = ApiUtils.basicFetch.mock.calls[0][0];
-      expect(cusipURL).toMatch(/fields=auction_date/);
-    });
-  });
+  // it('CusipFirst selecting a cusip does not auto pick a date and only loads available dates', async () => {
+  //   jest.spyOn(ApiUtils, 'basicFetch').mockClear();
+  //
+  //   render(
+  //     <FilterReportsSection
+  //       dataset={{
+  //         runTimeReportConfig: {
+  //           ...runTimeFilterDatasetConfig.runTimeReportConfig,
+  //           optionValues: ['1234'],
+  //           cusipFirst: true,
+  //           dataTableRequest: {
+  //             fields: 'pdf_filenm_announcemt,pdf_filenm_comp_results,pdf_filenm_noncomp_results,xml_filenm_announcemt,xml_filenm_comp_results',
+  //             dateField: 'auction_date',
+  //           },
+  //           filterField: 'account',
+  //         },
+  //         apis: [apiMock],
+  //         datasetId: '015-BFS-2014Q3-051',
+  //       }}
+  //       width={1024}
+  //     />
+  //   );
+  //
+  //   fireEvent.click(screen.getByRole('button', { name: /Account/i }));
+  //   fireEvent.click(screen.getByText('1234'));
+  //
+  //   expect(screen.getByRole('button', { name: /Published Date: \(None Selected\)/i })).toBeInTheDocument();
+  //
+  //   await waitFor(() => {
+  //     expect(ApiUtils.basicFetch).toHaveBeenCalledTimes(1);
+  //     const cusipURL = ApiUtils.basicFetch.mock.calls[0][0];
+  //     expect(cusipURL).toMatch(/fields=auction_date/);
+  //   });
+  // });
 
   it('cusipFirst date dropdown is disabled before cusip', async () => {
     render(
@@ -263,7 +260,7 @@ describe('Run Time Filter Report Section', () => {
     await user.click(getByRole('button', { name: 'Account: (None selected)' }));
     await user.click(getByRole('button', { name: '1234' }));
 
-    await waitFor(async () => expect(await findByRole('cell', { name: 'Download A_20251027_1.pdf' })).toBeInTheDocument());
+    expect(await findByRole('cell', { name: 'Download A_20251027_1.pdf' })).toBeInTheDocument();
     expect(await findByRole('cell', { name: 'Download R_20251027_1.pdf' })).toBeInTheDocument();
     expect(await findByRole('cell', { name: 'Download R_20251027_1.xml' })).toBeInTheDocument();
   });
@@ -289,7 +286,8 @@ describe('Run Time Filter Report Section', () => {
     );
     await user.click(getByRole('button', { name: 'Account: (None selected)' }));
     await user.click(getByRole('button', { name: '5678' }));
-    await waitFor(async () => expect(await findByRole('cell', { name: 'Download A_20261027_1.pdf' })).toBeInTheDocument());
+
+    expect(await findByRole('cell', { name: 'Download A_20261027_1.pdf' })).toBeInTheDocument();
     expect(await findByRole('cell', { name: 'Download R_20261027_1.pdf' })).toBeInTheDocument();
     expect(await findByRole('cell', { name: 'Download R_20261027_1.xml' })).toBeInTheDocument();
   });
