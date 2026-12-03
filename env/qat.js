@@ -6,7 +6,7 @@ module.exports = {
   WEB_SOCKET_BASE_URL: 'wss://downloads.fiscaldata.treasury.gov/main',
   STRICT_SSL: true,
   EXPERIMENTAL_ALLOWLIST: ['experimental-page', 'afg-overview', 'publishedReportsSection', 'dataPreview', 'featured-content'],
-  LOWER_ENV_FEATURE_ALLOWLIST: ['reportGeneration', 'fipReportsSection'],
+  LOWER_ENV_FEATURE_ALLOWLIST: ['reportGeneration'],
   ADDITIONAL_DATASETS: {},
   USE_MOCK_RELEASE_CALENDAR_DATA_ON_API_FAIL: true,
   ADDITIONAL_ENDPOINTS: {},

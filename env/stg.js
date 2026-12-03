@@ -7,6 +7,5 @@ module.exports = {
   WEB_SOCKET_BASE_URL: 'wss://downloads.stg.fiscaldata.treasury.gov/main',
   STRICT_SSL: true,
   EXPERIMENTAL_ALLOWLIST: ['experimental-page'],
-  LOWER_ENV_FEATURE_ALLOWLIST: ['fipReportsSection'],
   ADDITIONAL_ENDPOINTS: {},
 };
