@@ -208,6 +208,7 @@
     "shell-quote": "^1.11.0",
     "proxy-addr": "^2.0.8",
     "sharp": "^0.35.5",
-    "cross-spawn": "^7.1.0"
+    "cross-spawn": "^7.1.0",
+    "immutable": "^5.1.8"
   }
 }
