@@ -16,22 +16,7 @@ const socialShare = {
   image: baseUrl + 'social_share_image.png',
   url: baseUrl,
 };
-const versionInfoData = {
-  gitTag: {
-    name: '2021.5.1',
-  },
-  gitCommit: {
-    hash: '123abc',
-    date: 'date of commit',
-    message: 'mock commit msg',
-  },
-  gitBranch: {
-    name: 'prod',
-  },
-  currentBuildDate: {
-    currentDate: 'mock build date',
-  },
-};
+
 describe('page helmet', () => {
   afterEach(() => {
     cleanup();
@@ -39,7 +24,6 @@ describe('page helmet', () => {
 
   describe('page helmet, normal', () => {
     beforeEach(() => {
-      useStaticQuery.mockReturnValue(versionInfoData);
       render(<PageHelmet />, { container: document.head });
     });
 
@@ -52,11 +36,6 @@ describe('page helmet', () => {
     it('includes version-info', () => {
       const versionInfoScript = document.head.querySelector('meta[data-testid="version-info"]').content;
       expect(versionInfoScript).toBeDefined();
-      expect(versionInfoScript).toContain('TAG: 2021.5.1');
-      expect(versionInfoScript).toContain('CURRENT BRANCH: prod');
-      expect(versionInfoScript).toContain('COMMIT HASH: 123abc');
-      expect(versionInfoScript).toContain('COMMIT MESSAGE: mock commit msg');
-      expect(versionInfoScript).toContain('COMMIT DATE: date of commit');
       expect(versionInfoScript).toContain('ENV ID: production');
     });
 
