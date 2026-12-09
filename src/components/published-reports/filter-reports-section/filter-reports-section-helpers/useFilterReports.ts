@@ -1,9 +1,9 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { API_BASE_URL } from 'gatsby-env-variables';
 import { basicFetch } from '../../../../utils/api-utils';
 import { convertDate } from '../../../dataset-data/dataset-data-helper/dataset-data-helper';
-import { getCache, setCache, makeKey } from './filter-reports-cache';
+import { getCache, makeKey, setCache } from './filter-reports-cache';
 import { buildNestedDateOptions } from './date-options';
 
 export const SPECIAL_LABEL = 'No CUSIP or Issue Date - Special Announcement';
@@ -67,7 +67,7 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
       }
 
       let isoDates: string[] = [];
-      const { endpoint } = apis[0];
+      const endpoints = apis.map(api => api.endpoint);
 
       try {
         if (isSpecial) {
@@ -75,13 +75,15 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
           const res = await basicFetch(url);
           isoDates = Array.isArray(res) ? Array.from(new Set(res.map((r: any) => r?.report_date).filter(Boolean))) : [];
         } else if (dataTableRequest) {
-          const url = `${API_BASE_URL}/services/api/fiscal_service/${endpoint}?filter=${encodeURIComponent(
-            `${filterField}:eq:${selection.value}`
-          )}&fields=${encodeURIComponent(dataTableRequest.dateField)}&sort=-${encodeURIComponent(dataTableRequest.dateField)}&page[size]=10000`;
-          const res = await basicFetch(url);
-          isoDates = Array.isArray(res?.data)
-            ? Array.from(new Set(res.data.map((row: any) => row?.[dataTableRequest.dateField]).filter(Boolean)))
-            : [];
+          for (const endpoint of endpoints) {
+            const url = `${API_BASE_URL}/services/api/fiscal_service/${endpoint}?filter=${encodeURIComponent(
+              `${filterField}:eq:${selection.value}`
+            )}&fields=${encodeURIComponent(dataTableRequest.dateField)}&sort=-${encodeURIComponent(dataTableRequest.dateField)}&page[size]=10000`;
+            const res = await basicFetch(url);
+            isoDates = isoDates.concat(
+              Array.isArray(res?.data) ? Array.from(new Set(res.data.map((row: any) => row?.[dataTableRequest.dateField]).filter(Boolean))) : []
+            );
+          }
         }
         setDateOptionsNested(buildNestedDateOptions(isoDates, dateFilterType === 'byDay'));
       } catch {
@@ -111,27 +113,29 @@ export const useFilterReports = (dataset: any, reportConfig: any) => {
           const res = await basicFetch(url);
           allReports = Array.isArray(res) ? res.filter(r => r.report_date === formattedDate) : [];
         } else if (dataTableRequest && apis?.length) {
-          const { endpoint } = apis[0];
-          const url = `${API_BASE_URL}/services/api/fiscal_service/${endpoint}?filter=${encodeURIComponent(
-            `${dataTableRequest.dateField}:eq:${formattedDate},${filterField}:eq:${selection.value}`
-          )}&fields=${encodeURIComponent(dataTableRequest.fields)}`;
-          const res = await basicFetch(url);
-          const matchingRows = res?.data || [];
+          let matchingRows = [];
+          const endpoints = apis.map(api => api.endpoint);
+          for (const endpoint of endpoints) {
+            const url = `${API_BASE_URL}/services/api/fiscal_service/${endpoint}?filter=${encodeURIComponent(
+              `${dataTableRequest.dateField}:eq:${formattedDate},${filterField}:eq:${selection.value}`
+            )}&fields=${encodeURIComponent(dataTableRequest.fields)}`;
+            const res = await basicFetch(url);
+            if (res?.data) {
+              matchingRows = [...matchingRows, ...res.data];
+            }
+          }
 
           if (matchingRows.length > 0) {
-            const promises = dataTableRequest.fields
-              .split(',')
-              .map(field => {
-                const fileName = matchingRows[0][field];
-                if (fileName && fileName !== 'null') {
-                  const fileUrl = `${API_BASE_URL}/services/dtg/publishedfiles?dataset_id=${datasetId}&path_contains=${encodeURIComponent(
-                    '/' + fileName
-                  )}`;
-                  return basicFetch(fileUrl).then(files => (Array.isArray(files) ? files[0] : null));
-                }
-                return null;
-              })
-              .filter(Boolean);
+            const promises = dataTableRequest.fields.split(',').map(field => {
+              const fileName = matchingRows[0][field];
+              if (fileName && fileName !== 'null') {
+                const fileUrl = `${API_BASE_URL}/services/dtg/publishedfiles?dataset_id=${datasetId}&path_contains=${encodeURIComponent(
+                  '/' + fileName
+                )}`;
+                return basicFetch(fileUrl).then(files => (Array.isArray(files) ? files[0] : null));
+              }
+              return null;
+            });
             allReports = await Promise.all(promises);
           }
         } else {
