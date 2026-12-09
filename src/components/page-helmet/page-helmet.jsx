@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import DatasetStructuredData from './build-dataset-structured-data.helper';
 import globalConstants from '../../helpers/constants';
+import { ENV_ID } from 'gatsby-env-variables';
 import SocialMetaData from '../social-share/social-metadata/social-metadata';
 
 const PageHelmet = ({
@@ -51,6 +52,7 @@ const PageHelmet = ({
         gtag('config', 'G-ME8TBPZYXP');`}
       </script>
       {/*Google Analytics 4 Tag  */}
+      <meta data-testid="version-info" name="build-info" content={`ENV ID: ${ENV_ID}`} />
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width" />
       <title>{title}</title>
