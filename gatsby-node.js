@@ -29,19 +29,16 @@ const {
   ADDITIONAL_DATASETS,
   ADDITIONAL_ENDPOINTS,
   EXCLUDED_ENDPOINT_IDS,
-  AUTHENTICATE_API,
   USE_MOCK_RELEASE_CALENDAR_DATA_ON_API_FAIL,
 } = require(`./env/${activeEnv}.js`);
 console.info(`Using environment config: '${ENV_ID}'`);
 
-const apiKey = AUTHENTICATE_API ? process.env.GATSBY_API_KEY : false;
 const path = require(`path`);
 const metadataTransform = require('./src/transform/metadata-transform').metadataTransform;
 const fetchUtil = require('make-fetch-happen').defaults({
   strictSSL: STRICT_SSL,
 });
-const authenticatingFetch = require('./src/utils/authenticating-fetch/authenticating-fetch');
-const fetch = apiKey ? authenticatingFetch(apiKey, fetchUtil) : fetchUtil;
+const fetch = fetchUtil;
 
 const datasetIdMap = require('./src/transform/static-metadata/datasets.json');
 // this is temporary until the API is available. This will need to be replaced
@@ -53,8 +50,8 @@ exports.sourceNodes = async ({ actions, createNodeId, createContentDigest }) => 
   const releaseCalendarUrl = `${API_BASE_URL}/services/calendar/release`;
   const metadataUrl = `${API_BASE_URL}/services/dtg/metadata/`;
 
-  console.info(`Loading metadata from ${metadataUrl} ` + `with${apiKey ? '' : 'out'} authentication.`);
-  console.info(`Loading release calendar from ${releaseCalendarUrl} ` + `with${apiKey ? '' : 'out'} authentication.`);
+  console.info(`Loading metadata from ${metadataUrl}`);
+  console.info(`Loading release calendar from ${releaseCalendarUrl}`);
 
   if (ENV_ID !== 'production') {
     console.info('App is including datasets allowlist for lower environments');
