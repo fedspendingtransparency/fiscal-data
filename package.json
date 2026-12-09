@@ -34,7 +34,7 @@
     "check-outdated": "check-outdated",
     "type-check": "tsc --noEmit",
     "type-check:watch": "npm run type-check -- --watch",
-    "audit": "better-npm-audit audit"
+    "audit": "better-npm-audit audit --production"
   },
   "author": "Fiscal Data Team",
   "license": "MIT",
@@ -220,6 +220,7 @@
     "d3-color": "^3.1.0",
     "decode-uri-component": "^0.5.1",
     "webpack-dev-middleware": "^8.3.0",
-    "ws": "^5.2.8"
+    "ws": "^5.2.8",
+    "file-type": "^21.3.2"
   }
 }
