@@ -6,12 +6,6 @@ import { waitFor } from '@testing-library/dom';
 import { useStaticQuery } from 'gatsby';
 import mockDatasetDetails from './mockDatasetDetails';
 
-jest.mock('gatsby-env-variables', () => ({
-  ENV_ID: 'dev',
-  API_BASE_URL: 'https://www.transparency.treasury.gov',
-  ADDITIONAL_DATASETS: {},
-}));
-
 const pageTitle = 'Some Page';
 const titleAppend = 'U.S. Treasury Fiscal Data';
 const baseUrl = globalConstants.BASE_SITE_URL;
