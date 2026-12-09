@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import DatasetStructuredData from './build-dataset-structured-data.helper';
 import globalConstants from '../../helpers/constants';
-import { ENV_ID } from 'gatsby-env-variables';
-import { graphql, useStaticQuery } from 'gatsby';
 import SocialMetaData from '../social-share/social-metadata/social-metadata';
 
 const PageHelmet = ({
@@ -15,26 +13,6 @@ const PageHelmet = ({
   datasetDetails = '',
   socialShare,
 }) => {
-  let versionInfo = useStaticQuery(graphql`
-    {
-      gitCommit(latest: { eq: true }) {
-        hash
-        date
-        message
-      }
-      gitBranch(current: { eq: true }) {
-        name
-      }
-    }
-  `);
-
-  // protecting against null and undefined values mainly for unit tests
-  // where version info is not supplied
-  versionInfo = versionInfo && versionInfo.gitCommit ? versionInfo : {};
-  const latestTag = versionInfo.gitTag ? versionInfo.gitTag.name : '';
-  const latestCommit = versionInfo.gitCommit || {};
-  const currentBranch = versionInfo.gitBranch ? versionInfo.gitBranch.name : '';
-
   const [finalDescription, setFinalDescription] = useState(description);
   const baseUrl = globalConstants.BASE_SITE_URL;
   const title = pageTitle ? `${pageTitle} | U.S. Treasury Fiscal Data` : 'U.S. Treasury Fiscal Data';
@@ -73,19 +51,6 @@ const PageHelmet = ({
         gtag('config', 'G-ME8TBPZYXP');`}
       </script>
       {/*Google Analytics 4 Tag  */}
-      {/* Version info is placed inside a script comment below because both react jsx
-          and gatsby are unfriendly toward rendering <!-- html comments --> into built pages.
-      */}
-      {ENV_ID !== 'production' && (
-        <meta
-          data-testid="version-info"
-          name="build-info"
-          content={
-            `\nTAG: ${latestTag} \nCURRENT BRANCH: ${currentBranch} \nCOMMIT MESSAGE: ${latestCommit?.message} ` +
-            `\nCOMMIT DATE: ${latestCommit?.date} \nENV ID: ${ENV_ID} \nCOMMIT HASH: ${latestCommit?.hash} `
-          }
-        />
-      )}
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width" />
       <title>{title}</title>
