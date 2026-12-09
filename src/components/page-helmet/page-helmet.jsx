@@ -52,9 +52,6 @@ const PageHelmet = ({
         gtag('config', 'G-ME8TBPZYXP');`}
       </script>
       {/*Google Analytics 4 Tag  */}
-      {/* Version info is placed inside a script comment below because both react jsx
-          and gatsby are unfriendly toward rendering <!-- html comments --> into built pages.
-      */}
       <meta data-testid="version-info" name="build-info" content={`ENV ID: ${ENV_ID}`} />
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width" />

@@ -1,7 +1,6 @@
-import { API_BASE_URL, AUTHENTICATE_API } from 'gatsby-env-variables';
+import { API_BASE_URL } from 'gatsby-env-variables';
 import { format, subDays, subMonths, subYears } from 'date-fns';
 import GLOBALS from '../helpers/constants';
-import authenticatingFetch from './authenticating-fetch/authenticating-fetch';
 import {
   divvyUpFilters,
   getApiFilterParam,
@@ -10,11 +9,9 @@ import {
 } from '../components/dataset-data/dataset-data-api-helper/dataset-data-api-helper';
 import { buildTableColumnSortParams } from './api-utils-helper';
 
-const apiKey = AUTHENTICATE_API ? process.env.GATSBY_API_KEY : false;
 export const getIFetch = () => {
-  const base = apiKey ? authenticatingFetch(apiKey, fetch) : fetch;
   return (url, opts = {}) =>
-    base(url, {
+    fetch(url, {
       ...opts,
       cache: 'no-cache',
       headers: {

@@ -6,6 +6,12 @@ import { waitFor } from '@testing-library/dom';
 import { useStaticQuery } from 'gatsby';
 import mockDatasetDetails from './mockDatasetDetails';
 
+jest.mock('gatsby-env-variables', () => ({
+  ENV_ID: 'dev',
+  API_BASE_URL: 'https://www.transparency.treasury.gov',
+  ADDITIONAL_DATASETS: {},
+}));
+
 const pageTitle = 'Some Page';
 const titleAppend = 'U.S. Treasury Fiscal Data';
 const baseUrl = globalConstants.BASE_SITE_URL;
@@ -16,7 +22,6 @@ const socialShare = {
   image: baseUrl + 'social_share_image.png',
   url: baseUrl,
 };
-
 describe('page helmet', () => {
   afterEach(() => {
     cleanup();
@@ -33,10 +38,8 @@ describe('page helmet', () => {
       expect(dap.src).toBe('https://dap.digitalgov.gov/Universal-Federated-Analytics-Min.js?agency=TRE&subagency=FS');
     });
 
-    it('includes version-info', () => {
-      const versionInfoScript = document.head.querySelector('meta[data-testid="version-info"]').content;
-      expect(versionInfoScript).toBeDefined();
-      expect(versionInfoScript).toContain('ENV ID: production');
+    it('includes the env id in the build-info meta tag', () => {
+      expect(document.head.querySelector('meta[name="build-info"]').content).toBe('ENV ID: dev');
     });
 
     it('does not include structured data when not needed', () => {
