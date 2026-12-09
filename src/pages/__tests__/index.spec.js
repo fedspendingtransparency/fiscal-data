@@ -10,17 +10,6 @@ const imageQueryMock = {
   allDatasets: {
     datasets: [],
   },
-  gitTag: {
-    name: '2021.5.1',
-  },
-  gitCommit: {
-    hash: '123abc',
-    date: 'date of commit',
-    message: 'mock commit msg',
-  },
-  gitBranch: {
-    name: 'prod',
-  },
   currentBuildDate: {
     currentDate: 'mock build date',
   },
