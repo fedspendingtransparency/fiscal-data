@@ -2,11 +2,6 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { ENV_ID } from 'gatsby-env-variables';
 
-const qualtricsSnippet = `(function(){var g=function(g){
-this.go=function(){var a=document.createElement("script");a.type="text/javascript";a.src=g;document.body&&document.body.appendChild(a)};
-this.start=function(){var t=this;"complete"!==document.readyState?window.addEventListener?window.addEventListener("load",function(){t.go()},!1):window.attachEvent&&window.attachEvent("onload",function(){t.go()}):t.go()};};
-try{(new g("https://zn3hlyiur6hmetihr-fiscalservice.gov1.siteintercept.qualtrics.com/SIE/?Q_ZID=ZN_3HLyIUR6hmetIhr")).start()}catch(i){}})();`;
-
 export default function HTML(props) {
   return (
     <html {...props.htmlAttributes} lang={'en'}>
@@ -28,7 +23,15 @@ export default function HTML(props) {
         {props.preBodyComponents}
         <div key={`body`} id="___gatsby" dangerouslySetInnerHTML={{ __html: props.body }} />
         {props.postBodyComponents}
-        <script type="text/javascript" dangerouslySetInnerHTML={{ __html: qualtricsSnippet }} />
+        <script
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var g=function(g){
+this.go=function(){var a=document.createElement("script");a.type="text/javascript";a.src=g;document.body&&document.body.appendChild(a)};
+this.start=function(){var t=this;"complete"!==document.readyState?window.addEventListener?window.addEventListener("load",function(){t.go()},!1):window.attachEvent&&window.attachEvent("onload",function(){t.go()}):t.go()};};
+try{(new g("https://zn3hlyiur6hmetihr-fiscalservice.gov1.siteintercept.qualtrics.com/SIE/?Q_ZID=ZN_3HLyIUR6hmetIhr")).start()}catch(i){}})();`,
+          }}
+        />
         <div id="ZN_3HLyIUR6hmetIhr" />
       </body>
     </html>
