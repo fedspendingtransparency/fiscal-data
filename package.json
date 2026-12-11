@@ -208,7 +208,6 @@
     "@graphql-tools/utils": "^12.0.1",
     "shell-quote": "^1.11.0",
     "proxy-addr": "^2.0.8",
-    "sharp": "^0.35.5",
     "cross-spawn": "^7.1.0",
     "immutable": "^5.1.8",
     "lodash": "^4.18.1",
