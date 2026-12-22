@@ -19,6 +19,7 @@ import { useInView } from 'react-intersection-observer';
 class ResizeObserver {
   observe() {}
   unobserve() {}
+  disconnect() {}
 }
 
 jest.mock('react-intersection-observer', () => ({
