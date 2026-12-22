@@ -218,7 +218,6 @@
     "path-to-regexp": "0.1.13",
     "d3-color": "3.1.0",
     "decode-uri-component": "0.5.1",
-    "webpack-dev-middleware": "8.3.0",
-    "ws": "5.2.10"
+    "webpack-dev-middleware": "8.3.0"
   }
 }
